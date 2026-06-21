@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small notification icon for DadCare (white silhouette on transparent background) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Pill/capsule shape -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2C10.08,2 8.5,3.58 8.5,5.5v1.08C7.03,7.56 6,9.14 6,11v7c0,2.21 1.79,4 4,4h4c2.21,0 4,-1.79 4,-4v-7c0,-1.86 -1.03,-3.44 -2.5,-4.42V5.5C15.5,3.58 13.92,2 12,2zM12,4c0.83,0 1.5,0.67 1.5,1.5V7h-3V5.5C10.5,4.67 11.17,4 12,4zM12,12c1.1,0 2,0.9 2,2s-0.9,2 -2,2s-2,-0.9 -2,-2S10.9,12 12,12z"/>
+</vector>
