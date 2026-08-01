@@ -1618,3 +1618,5 @@ https://nextjs.org/docs/messages/module-not-found
  GET / 200 in 20ms (compile: 3ms, render: 17ms)
  GET /icon-192.png 404 in 174ms (compile: 74ms, render: 100ms)
  GET /icon-512.png 404 in 172ms (compile: 124ms, render: 48ms)
+ GET /icon-192.png 404 in 78ms (compile: 5ms, render: 73ms)
+ GET /icon-512.png 404 in 33ms (compile: 2ms, render: 31ms)
