@@ -955,3 +955,8 @@ https://nextjs.org/docs/messages/module-not-found
  GET /icon-192.png 404 in 33ms (compile: 3ms, render: 30ms)
  GET /icon-512.png 404 in 76ms (compile: 3ms, render: 72ms)
  GET /icon-192.png 404 in 39ms (compile: 2ms, render: 36ms)
+ GET / 200 in 33ms (compile: 4ms, render: 29ms)
+ GET /icon-512.png 404 in 33ms (compile: 3ms, render: 30ms)
+ GET /icon-192.png 404 in 87ms (compile: 3ms, render: 85ms)
+[/api/chat] OPENAI_API_KEY is not set.
+ POST /api/chat 503 in 848ms (compile: 830ms, render: 18ms)
