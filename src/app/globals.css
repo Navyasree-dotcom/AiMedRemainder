@@ -45,7 +45,7 @@
 
 :root {
   --radius: 0.85rem;
-  /* DadCare Light Palette */
+  /* AI Medicine Reminder Light Palette */
   --background: #F8FAFC;
   --foreground: #0F172A;
   --card: #FFFFFF;
@@ -58,7 +58,7 @@
   --secondary-foreground: #FFFFFF;
   --muted: #F1F5F9;
   --muted-foreground: #64748B;
-  --accent: #F59E0B;
+  --accent: #6366F1;
   --accent-foreground: #FFFFFF;
   --destructive: #EF4444;
   --destructive-foreground: #FFFFFF;
@@ -67,7 +67,7 @@
   --ring: #2563EB;
   --chart-1: #2563EB;
   --chart-2: #10B981;
-  --chart-3: #F59E0B;
+  --chart-3: #6366F1;
   --chart-4: #EF4444;
   --chart-5: #8B5CF6;
   --sidebar: #FFFFFF;
@@ -81,7 +81,7 @@
 }
 
 .dark {
-  /* DadCare Dark Palette */
+  /* AI Medicine Reminder Dark Palette */
   --background: #0B1120;
   --foreground: #F8FAFC;
   --card: #1E293B;
@@ -94,7 +94,7 @@
   --secondary-foreground: #FFFFFF;
   --muted: #283449;
   --muted-foreground: #94A3B8;
-  --accent: #F59E0B;
+  --accent: #818CF8;
   --accent-foreground: #1E293B;
   --destructive: #EF4444;
   --destructive-foreground: #FFFFFF;
@@ -103,7 +103,7 @@
   --ring: #3B82F6;
   --chart-1: #3B82F6;
   --chart-2: #10B981;
-  --chart-3: #F59E0B;
+  --chart-3: #818CF8;
   --chart-4: #EF4444;
   --chart-5: #8B5CF6;
   --sidebar: #0F172A;
@@ -134,10 +134,10 @@
     background-image: linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #10B981 100%);
   }
   .gradient-hero {
-    background-image: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 50%, #FFFBEB 100%);
+    background-image: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 50%, #EEF2FF 100%);
   }
   .dark .gradient-hero {
-    background-image: linear-gradient(135deg, #0B1120 0%, #0F1B2D 50%, #1A1505 100%);
+    background-image: linear-gradient(135deg, #0B1120 0%, #0F1B2D 50%, #1A1B3A 100%);
   }
   .gradient-text {
     background-image: linear-gradient(120deg, #2563EB 0%, #10B981 100%);
@@ -146,7 +146,7 @@
     color: transparent;
   }
   .gradient-accent {
-    background-image: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
+    background-image: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
   }
   .glass {
     backdrop-filter: blur(16px);
@@ -179,18 +179,18 @@
   }
 
   /* Custom scrollbar */
-  .scrollbar-dadcare::-webkit-scrollbar {
+  .scrollbar-app::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
-  .scrollbar-dadcare::-webkit-scrollbar-track {
+  .scrollbar-app::-webkit-scrollbar-track {
     background: transparent;
   }
-  .scrollbar-dadcare::-webkit-scrollbar-thumb {
+  .scrollbar-app::-webkit-scrollbar-thumb {
     background: rgba(100, 116, 139, 0.35);
     border-radius: 9999px;
   }
-  .scrollbar-dadcare::-webkit-scrollbar-thumb:hover {
+  .scrollbar-app::-webkit-scrollbar-thumb:hover {
     background: rgba(100, 116, 139, 0.55);
   }
 
@@ -229,5 +229,55 @@
   }
   .animate-blob {
     animation: blob 14s ease-in-out infinite;
+  }
+
+  /* ── Floating AI Assistant button animations ──────────────────────────── */
+  /* Subtle idle floating (3px up/down) — GPU-accelerated transform only */
+  @keyframes fab-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  .fab-float {
+    animation: fab-float 4s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Gentle breathing glow ring that fades in/out every 7s */
+  @keyframes fab-glow {
+    0%, 100% { opacity: 0.25; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.12); }
+  }
+  .fab-glow-ring {
+    animation: fab-glow 7s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  /* Soft notification badge pulse (non-flashing) */
+  @keyframes fab-badge-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+    50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+  }
+  .fab-badge-pulse {
+    animation: fab-badge-pulse 2.4s ease-in-out infinite;
+    will-change: transform, box-shadow;
+  }
+
+  /* Click ripple — expands and fades from the click point */
+  @keyframes fab-ripple {
+    0% { transform: scale(0); opacity: 0.5; }
+    100% { transform: scale(2.8); opacity: 0; }
+  }
+  .fab-ripple {
+    animation: fab-ripple 0.6s ease-out forwards;
+    will-change: transform, opacity;
+  }
+
+  /* ── Reduced motion: disable decorative animations ────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    .fab-float,
+    .fab-glow-ring,
+    .fab-badge-pulse {
+      animation: none !important;
+    }
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { DadCareApp } from "@/components/dadcare/dadcare-app";
+import { AppRoot } from "@/components/app/app-root";
 
 export default function Home() {
-  return <DadCareApp />;
+  return <AppRoot />;
 }

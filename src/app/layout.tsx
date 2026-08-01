@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { ThemeProvider } from "@/components/dadcare/theme-provider";
+import { ThemeProvider } from "@/components/app/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,56 +14,66 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const viewport: Viewport = {
-  themeColor: "#2563EB",
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  viewportFit: "cover",
-};
+const APP_NAME = "AI Medicine Reminder";
+const APP_DESCRIPTION =
+  "Never miss a dose. Smart medication reminders powered by AI — schedule medicines, track adherence, and stay healthy with intelligent automation.";
 
 export const metadata: Metadata = {
-  title: "DadCare - Smart Medicine Reminder",
-  description:
-    "A simple health companion that helps fathers take medicines on time and stay healthy. Never miss a dose again.",
+  metadataBase: new URL("https://ai-medicine-reminder.app"),
+  applicationName: APP_NAME,
+  title: {
+    default: "AI Medicine Reminder – Smart Medication Reminders",
+    template: "%s · AI Medicine Reminder",
+  },
+  description: APP_DESCRIPTION,
   keywords: [
-    "DadCare",
+    "AI Medicine Reminder",
     "Medicine Reminder",
-    "Father's Day",
-    "Health Tracker",
-    "Medication Schedule",
-    "PWA",
+    "Medication Tracker",
+    "Medicine Schedule",
+    "Health App",
+    "Reminder App",
+    "Medication Management",
+    "Healthcare",
+    "AI Health Assistant",
+    "Medication Adherence",
   ],
-  authors: [{ name: "DadCare Team" }],
+  authors: [{ name: "AI Medicine Reminder Team" }],
+  creator: "AI Medicine Reminder Team",
+  publisher: "AI Medicine Reminder",
   icons: {
     icon: [
-      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [
-      { url: "/icons/icon-192x192.png" },
-    ],
+    apple: [{ url: "/icon-192.png", sizes: "192x192" }],
   },
-  manifest: "/manifest.json",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "DadCare",
-  },
+  manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "DadCare - Smart Medicine Reminder",
-    description: "Never miss a dose again. A health companion for Dad.",
-    siteName: "DadCare",
+    title: "AI Medicine Reminder – Smart Medication Reminders",
+    description: APP_DESCRIPTION,
+    siteName: APP_NAME,
     type: "website",
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: APP_NAME }],
   },
-  other: {
-    "mobile-web-app-capable": "yes",
-    "apple-mobile-web-app-capable": "yes",
-    "apple-mobile-web-app-status-bar-style": "black-translucent",
-    "application-name": "DadCare",
-    "apple-mobile-web-app-title": "DadCare",
+  twitter: {
+    card: "summary_large_image",
+    title: "AI Medicine Reminder",
+    description: APP_DESCRIPTION,
+    images: ["/icon-512.png"],
   },
+  category: "health",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2563EB" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1120" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -73,12 +83,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
-      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
