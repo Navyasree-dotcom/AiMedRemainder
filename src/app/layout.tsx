@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   authors: [{ name: "AI Medicine Reminder Team" }],
   creator: "AI Medicine Reminder Team",
   publisher: "AI Medicine Reminder",
-  manifest: "/manifest.webmanifest",
+  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     title: APP_NAME,
@@ -101,6 +101,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Web App Manifest (required for Android Chrome installability) */}
+        <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
+        
         {/* Apple PWA meta tags (Next.js doesn't emit these automatically) */}
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

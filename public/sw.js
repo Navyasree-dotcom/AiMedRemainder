@@ -268,18 +268,32 @@ function startReminderLoop() {
 // ─── Install & Activate ──────────────────────────────────────────────────────
 
 self.addEventListener("install", (event) => {
+  console.log("[PWA] Service Worker installing...");
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => {
+      console.log("[PWA] Caching static assets:", STATIC_ASSETS);
+      return cache.addAll(STATIC_ASSETS);
+    }).then(() => {
+      console.log("[PWA] Service Worker installed, skipping waiting");
+      self.skipWaiting();
+    }).catch((err) => {
+      console.error("[PWA] Installation failed:", err);
+    })
   );
 });
 
 self.addEventListener("activate", (event) => {
+  console.log("[PWA] Service Worker activating...");
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => {
+    caches.keys().then((keys) => {
+      console.log("[PWA] Cleaning up old caches:", keys);
+      return Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+    }).then(() => {
+      console.log("[PWA] Service Worker activated, claiming clients");
       self.clients.claim();
       startReminderLoop();
+    }).catch((err) => {
+      console.error("[PWA] Activation failed:", err);
     })
   );
 });
