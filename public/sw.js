@@ -268,32 +268,42 @@ function startReminderLoop() {
 // ─── Install & Activate ──────────────────────────────────────────────────────
 
 self.addEventListener("install", (event) => {
-  console.log("[PWA] Service Worker installing...");
+  console.log("[Service Worker] Install event - starting installation");
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log("[PWA] Caching static assets:", STATIC_ASSETS);
+      console.log("[Service Worker] Opened cache:", CACHE_NAME);
+      console.log("[Service Worker] Caching static assets:", STATIC_ASSETS);
       return cache.addAll(STATIC_ASSETS);
     }).then(() => {
-      console.log("[PWA] Service Worker installed, skipping waiting");
+      console.log("[Service Worker] Cache complete. Calling skipWaiting() to activate immediately");
       self.skipWaiting();
     }).catch((err) => {
-      console.error("[PWA] Installation failed:", err);
+      console.error("[Service Worker] Installation failed:", err);
+      throw err;
     })
   );
 });
 
 self.addEventListener("activate", (event) => {
-  console.log("[PWA] Service Worker activating...");
+  console.log("[Service Worker] Activate event - starting activation");
   event.waitUntil(
     caches.keys().then((keys) => {
-      console.log("[PWA] Cleaning up old caches:", keys);
-      return Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      console.log("[Service Worker] Found cache keys:", keys);
+      const oldCaches = keys.filter((k) => k !== CACHE_NAME);
+      console.log("[Service Worker] Old caches to delete:", oldCaches);
+      return Promise.all(oldCaches.map((k) => {
+        console.log("[Service Worker] Deleting cache:', k);
+        return caches.delete(k);
+      }));
     }).then(() => {
-      console.log("[PWA] Service Worker activated, claiming clients");
+      console.log("[Service Worker] Cache cleanup complete");
+      console.log("[Service Worker] Calling clients.claim() to control all pages");
       self.clients.claim();
+      console.log("[Service Worker] Starting reminder loop");
       startReminderLoop();
     }).catch((err) => {
-      console.error("[PWA] Activation failed:", err);
+      console.error("[Service Worker] Activation failed:", err);
+      throw err;
     })
   );
 });
@@ -421,6 +431,62 @@ self.addEventListener("notificationclose", (event) => {
 });
 
 // ─── Message Handler (from main thread) ───────────────────────────────────────
+
+/**
+ * Handle push events from the server
+ * This is called when a push notification is sent to this device
+ */
+self.addEventListener("push", (event) => {
+  console.log("[Service Worker] Push event received:", event);
+  
+  if (!event.data) {
+    console.warn("[Service Worker] Push event has no data");
+    return;
+  }
+
+  let payload: any;
+  try {
+    payload = event.data.json();
+    console.log("[Service Worker] Parsed push payload:", payload);
+  } catch (err) {
+    console.error("[Service Worker] Failed to parse push data as JSON:", err);
+    payload = {
+      title: "Notification",
+      body: event.data.text ? event.data.text() : "You have a new notification",
+    };
+  }
+
+  const {
+    title = "Dad's Care",
+    body = "You have a new notification",
+    tag = "medication-reminder",
+    data = {},
+    actions = [],
+    badge = "/icons/icon-192x192.png",
+    icon = "/icons/icon-512x512.png",
+    image,
+  } = payload;
+
+  console.log("[Service Worker] Showing notification with title:", title);
+  
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      icon,
+      badge,
+      image,
+      data: {
+        dateOfArrival: Date.now(),
+        primaryKey: tag,
+        ...data,
+      },
+      actions,
+      requireInteraction: false,
+      silent: false,
+    })
+  );
+});
 
 self.addEventListener("message", (event) => {
   const msg = event.data;
