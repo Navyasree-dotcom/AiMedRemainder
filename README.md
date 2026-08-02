@@ -36,6 +36,7 @@ All data is stored locally in the browser (Local Storage), so your information s
 - Easy-to-use dashboard
 - Rotating health tips
 - **AI Assistant** — MediAssist AI chat powered by OpenAI GPT for educational medication guidance
+- **PWA** — Installable on Android, iOS, and Desktop; works offline with a service worker and graceful fallback
 - Light & dark mode
 
 ---
@@ -89,6 +90,26 @@ cp .env.example .env.local
 | `OPENAI_MODEL` | No | Override the default model (default: `gpt-5`). Examples: `gpt-5`, `gpt-5-mini`, `gpt-4o` |
 
 > The API key is read **only on the server** (API route). It is never exposed to the browser or bundled into client code.
+
+### Push Notifications (Web Push)
+
+Background push notifications require VAPID keys. Generate them:
+
+```bash
+bun -e "console.log(JSON.stringify(require('web-push').generateVAPIDKeys()))"
+```
+
+Then add to `.env.local` (and to Vercel Environment Variables for deployment):
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `VAPID_PUBLIC_KEY` | **Yes** (for Push) | VAPID public key |
+| `VAPID_PRIVATE_KEY` | **Yes** (for Push) | VAPID private key (server-only) |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | **Yes** (for Push) | Same as `VAPID_PUBLIC_KEY` (exposed to client — safe) |
+| `VAPID_SUBJECT` | No | Default: `mailto:admin@ai-medicine-reminder.app` |
+| `CRON_SECRET` | **Yes** (for Push) | Secret token to protect the cron endpoint |
+
+**Vercel Cron:** The `vercel.json` file configures a cron job that runs every minute, checking for due reminders and sending push notifications. Vercel automatically sends the `CRON_SECRET` as a Bearer token.
 
 Optional: regenerate PWA icons from the SVG source:
 

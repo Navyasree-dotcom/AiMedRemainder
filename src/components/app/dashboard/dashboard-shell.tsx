@@ -18,6 +18,7 @@ import { useAppStore } from "@/lib/app/store";
 import type { DashboardPage } from "@/lib/app/types";
 import { BrandMark, BrandWordmark } from "@/components/app/shared/brand";
 import { ThemeToggle } from "@/components/app/shared/theme-toggle";
+import { InstallButton } from "@/components/app/pwa/install-button";
 import { NAV_ITEMS } from "./nav-config";
 import { useClock } from "@/hooks/app/use-clock";
 import { cn } from "@/lib/utils";
@@ -90,6 +91,7 @@ export function DashboardShell({
               </div>
             </div>
           )}
+          <InstallButton className="hidden sm:inline-flex" />
           <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

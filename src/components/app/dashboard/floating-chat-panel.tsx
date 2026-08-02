@@ -2,9 +2,10 @@
 
 import { type KeyboardEvent } from "react";
 import { motion } from "framer-motion";
-import { Sparkles, X } from "lucide-react";
+import { Sparkles, X, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ChatMessage } from "@/hooks/app/use-chat";
+import { useOnline } from "@/hooks/app/use-online";
 import { ChatPanel } from "./chat-panel";
 
 interface FloatingChatPanelProps {
@@ -47,6 +48,8 @@ export function FloatingChatPanel({
   onStop,
   onSuggestion,
 }: FloatingChatPanelProps) {
+  const isOnline = useOnline();
+
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -90,6 +93,12 @@ export function FloatingChatPanel({
 
       {/* Body */}
       <div className="h-[60vh] w-[92vw] max-w-md">
+        {!isOnline && (
+          <div className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-700 dark:text-amber-400">
+            <WifiOff className="h-3.5 w-3.5 shrink-0" />
+            You&apos;re offline. The AI Assistant needs an internet connection to respond.
+          </div>
+        )}
         <ChatPanel
           messages={messages}
           input={input}

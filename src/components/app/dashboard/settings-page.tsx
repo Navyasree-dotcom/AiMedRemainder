@@ -42,6 +42,7 @@ import {
 } from "@/lib/app/notifications";
 import { useMounted } from "@/hooks/app/use-mounted";
 import { useNotificationPermission } from "@/hooks/app/use-notification-permission";
+import { PushNotificationsSection } from "./push-notifications-section";
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -233,6 +234,9 @@ export function SettingsPage() {
           />
         </div>
       </SettingsSection>
+
+      {/* Push Notifications */}
+      <PushNotificationsSection />
 
       {/* Data */}
       <SettingsSection
