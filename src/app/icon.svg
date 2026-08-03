@@ -1,0 +1,20 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="0.5" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Medical cross -->
+  <path d="M212 120h88v68h68v88h-68v68h-88v-68h-68v-88h68v-68Z" fill="white" fill-opacity="0.96"/>
+  <!-- AI circuit nodes -->
+  <circle cx="404" cy="128" r="14" fill="white" fill-opacity="0.9"/>
+  <circle cx="108" cy="128" r="10" fill="white" fill-opacity="0.7"/>
+  <circle cx="108" cy="384" r="10" fill="white" fill-opacity="0.7"/>
+  <circle cx="404" cy="384" r="14" fill="white" fill-opacity="0.9"/>
+  <path d="M404 128L256 256M108 384L256 256" stroke="white" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round"/>
+  <!-- AI sparkle -->
+  <path d="M392 200c4 13 11 20 24 24-13 4-20 11-24 24-4-13-11-20-24-24 13-4 20-11 24-24Z" fill="white"/>
+</svg>

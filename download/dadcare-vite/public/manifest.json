@@ -1,0 +1,19 @@
+{
+  "name": "DadCare",
+  "short_name": "DadCare",
+  "description": "Smart Medicine Reminder for Dad",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6366f1",
+  "orientation": "portrait",
+  "categories": ["health", "medical"],
+  "icons": [
+    { "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Add Medicine", "url": "/?action=add-medicine", "description": "Add a new medicine" },
+    { "name": "Tracker", "url": "/?action=tracker", "description": "View daily tracker" }
+  ]
+}

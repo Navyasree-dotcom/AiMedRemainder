@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DadCare</string>
+    <string name="title_activity_main">DadCare</string>
+    <string name="package_name">com.dadcare.app</string>
+    <string name="custom_url_scheme">com.dadcare.app</string>
+</resources>
