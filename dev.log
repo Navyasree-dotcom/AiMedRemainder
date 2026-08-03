@@ -23,3 +23,4 @@ To eliminate this warning, add "type": "module" to /vercel/share/v0-project/pack
  GET /icon-192.png 404 in 45ms (compile: 8ms, render: 38ms)
  GET /favicon-16.png 404 in 105ms (compile: 3ms, render: 102ms)
  GET /favicon-32.png 404 in 51ms (compile: 16ms, render: 35ms)
+ GET /favicon-32.png 404 in 37ms (compile: 3ms, render: 34ms)
