@@ -14,6 +14,7 @@ export interface PushSubscriptionInfo {
   endpoint: string | null;
   supported: boolean;
   pushSupported: boolean;
+  error: string | null;
   subscribe: () => Promise<boolean>;
   unsubscribe: () => Promise<boolean>;
   requestPermission: () => Promise<boolean>;
@@ -35,6 +36,7 @@ export function usePushSubscription(): PushSubscriptionInfo {
   const [subscriptionState, setSubscriptionState] =
     useState<SubscriptionState>("unsubscribed");
   const [endpoint, setEndpoint] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const medicines = useAppStore((s) => s.medicines);
   const currentUser = useAppStore((s) => s.currentUser);
@@ -124,15 +126,20 @@ export function usePushSubscription(): PushSubscriptionInfo {
 
   const subscribe = useCallback(async (): Promise<boolean> => {
     if (!pushSupported) {
-      console.error("[usePushSubscription] Push not supported");
+      const msg = "Push not supported in this browser";
+      console.error("[usePushSubscription]", msg);
+      setError(msg);
       return false;
     }
 
     console.log("[usePushSubscription] Starting subscription process...");
+    setError(null);
     const hasPermission = await requestPermission();
     console.log("[usePushSubscription] Permission granted:", hasPermission);
     if (!hasPermission) {
-      console.error("[usePushSubscription] Permission denied by user");
+      const msg = "Notification permission denied by user";
+      console.error("[usePushSubscription]", msg);
+      setError(msg);
       return false;
     }
 
@@ -145,18 +152,22 @@ export function usePushSubscription(): PushSubscriptionInfo {
       console.log("[usePushSubscription] VAPID key response status:", keyRes.status);
       
       if (!keyRes.ok) {
-        console.error("[usePushSubscription] Failed to fetch VAPID key. Status:", keyRes.status);
-        const errData = await keyRes.text();
-        console.error("[usePushSubscription] Error response:", errData);
+        const errText = await keyRes.text();
+        console.error("[usePushSubscription] Failed to fetch VAPID key. Status:", keyRes.status, "Response:", errText);
+        const msg = `Failed to fetch VAPID key (${keyRes.status}). ${errText || "Server error"}`;
+        setError(msg);
         setSubscriptionState("unsubscribed");
         return false;
       }
 
-      const { publicKey } = await keyRes.json();
+      const keyData = await keyRes.json();
+      const publicKey = keyData.publicKey;
       console.log("[usePushSubscription] Got VAPID public key, length:", publicKey?.length);
 
       if (!publicKey) {
-        console.error("[usePushSubscription] VAPID public key is empty or missing");
+        const msg = "VAPID public key is empty or missing from server";
+        console.error("[usePushSubscription]", msg);
+        setError(msg);
         setSubscriptionState("unsubscribed");
         return false;
       }
@@ -168,7 +179,9 @@ export function usePushSubscription(): PushSubscriptionInfo {
         applicationServerKey = urlBase64ToUint8Array(publicKey);
         console.log("[usePushSubscription] VAPID key converted, length:", applicationServerKey.byteLength);
       } catch (convErr) {
-        console.error("[usePushSubscription] VAPID key conversion failed:", convErr);
+        const msg = `VAPID key conversion failed: ${convErr instanceof Error ? convErr.message : String(convErr)}`;
+        console.error("[usePushSubscription]", msg);
+        setError(msg);
         setSubscriptionState("unsubscribed");
         return false;
       }
@@ -212,6 +225,8 @@ export function usePushSubscription(): PushSubscriptionInfo {
       if (!saveRes.ok) {
         const errData = await saveRes.json();
         console.error("[usePushSubscription] Save failed:", errData);
+        const msg = `Failed to save subscription to backend: ${errData.error || "Unknown error"}`;
+        setError(msg);
         setSubscriptionState("unsubscribed");
         return false;
       }
@@ -221,17 +236,20 @@ export function usePushSubscription(): PushSubscriptionInfo {
 
       setEndpoint(sub.endpoint);
       setSubscriptionState("subscribed");
+      setError(null);
       console.log("[usePushSubscription] Syncing reminders...");
       await syncReminders(sub.endpoint);
       console.log("[usePushSubscription] Subscription complete!");
 
       return true;
     } catch (err) {
+      const msg = `Subscription failed: ${err instanceof Error ? err.message : String(err)}`;
       console.error("[usePushSubscription] Subscribe failed with error:", err);
       if (err instanceof Error) {
         console.error("[usePushSubscription] Error message:", err.message);
         console.error("[usePushSubscription] Error stack:", err.stack);
       }
+      setError(msg);
       setSubscriptionState("unsubscribed");
       return false;
     }
@@ -288,6 +306,7 @@ export function usePushSubscription(): PushSubscriptionInfo {
     permission,
     subscriptionState,
     endpoint,
+    error,
     supported: pushSupported,
     pushSupported,
     subscribe,

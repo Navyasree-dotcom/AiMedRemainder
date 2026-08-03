@@ -144,6 +144,19 @@ export function PushNotificationsSection() {
               />
             </div>
 
+            {/* Error display */}
+            {push.error && (
+              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 dark:border-rose-900/40 dark:bg-rose-950/20">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <div>
+                    <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">Subscription Error</p>
+                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{push.error}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Enable/disable toggle */}
             <div className="flex items-center justify-between gap-4 py-2">
               <div className="flex items-start gap-3">
@@ -171,7 +184,7 @@ export function PushNotificationsSection() {
                   push.permission === "denied" ||
                   busy === "enable" ||
                   busy === "disable" ||
-                  push.subscriptionState === "pending"
+                  (push.subscriptionState === "pending" && !push.error)
                 }
               />
             </div>
