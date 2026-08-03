@@ -292,7 +292,7 @@ self.addEventListener("activate", (event) => {
       const oldCaches = keys.filter((k) => k !== CACHE_NAME);
       console.log("[Service Worker] Old caches to delete:", oldCaches);
       return Promise.all(oldCaches.map((k) => {
-        console.log("[Service Worker] Deleting cache:', k);
+        console.log("[Service Worker] Deleting cache:", k);
         return caches.delete(k);
       }));
     }).then(() => {

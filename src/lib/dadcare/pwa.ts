@@ -7,24 +7,45 @@
 let swRegistration: ServiceWorkerRegistration | null = null;
 
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") {
+    console.log("[DadCare PWA] Skipping SW registration: window is undefined (SSR)");
+    return null;
+  }
+  
   if (!("serviceWorker" in navigator)) {
-    console.warn("[DadCare PWA] Service Worker not supported");
+    console.warn("[DadCare PWA] Service Worker not supported in this browser");
     return null;
   }
 
   try {
+    console.log("[DadCare PWA] Registering Service Worker at /sw.js with scope /");
     const registration = await navigator.serviceWorker.register("/sw.js", {
       scope: "/",
+      updateViaCache: "none",
     });
     swRegistration = registration;
+
+    console.log("[DadCare PWA] Service Worker registered successfully");
+    console.log("[DadCare PWA] SW state:", registration.installing?.state || registration.active?.state || "unknown");
+
+    // Immediately claim all clients
+    if (registration.active) {
+      console.log("[DadCare PWA] Service Worker is already active, claiming clients");
+      try {
+        await registration.active.postMessage({ type: "CLAIM_CLIENTS" });
+      } catch (e) {
+        console.log("[DadCare PWA] Could not message active SW (expected if first load)");
+      }
+    }
 
     registration.addEventListener("updatefound", () => {
       const newWorker = registration.installing;
       if (newWorker) {
+        console.log("[DadCare PWA] New service worker installing");
         newWorker.addEventListener("statechange", () => {
+          console.log("[DadCare PWA] Service Worker state changed to:", newWorker.state);
           if (newWorker.state === "activated") {
-            console.log("[DadCare PWA] New service worker activated");
+            console.log("[DadCare PWA] New service worker activated, claiming clients");
           }
         });
       }
@@ -45,10 +66,21 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
       }
     });
 
-    console.log("[DadCare PWA] Service Worker registered");
+    // Set up periodic update checks
+    setInterval(async () => {
+      try {
+        await registration.update();
+      } catch (e) {
+        console.warn("[DadCare PWA] SW update check failed:", e);
+      }
+    }, 6 * 60 * 60 * 1000); // Every 6 hours
+
     return registration;
   } catch (error) {
     console.error("[DadCare PWA] SW registration failed:", error);
+    if (error instanceof Error) {
+      console.error("[DadCare PWA] Error details:", error.message);
+    }
     return null;
   }
 }
@@ -118,16 +150,29 @@ let deferredPrompt: BeforeInstallPromptEvent | null = null;
 export function initInstallPrompt(): void {
   if (typeof window === "undefined") return;
 
+  console.log("[DadCare PWA] Initializing install prompt listeners");
+
   window.addEventListener("beforeinstallprompt", (e: Event) => {
+    console.log("[DadCare PWA] beforeinstallprompt event received - app is installable!");
     e.preventDefault();
     deferredPrompt = e as BeforeInstallPromptEvent;
     window.dispatchEvent(new CustomEvent("dadcare-install-available"));
   });
 
   window.addEventListener("appinstalled", () => {
+    console.log("[DadCare PWA] App installed successfully");
     deferredPrompt = null;
     window.dispatchEvent(new CustomEvent("dadcare-installed"));
   });
+
+  window.addEventListener("beforeinstallprompt", () => {
+    console.log("[DadCare PWA] This page is installable as a PWA");
+  });
+
+  // Log installability status
+  if (window.matchMedia("(display-mode: standalone)").matches) {
+    console.log("[DadCare PWA] App is running in standalone mode (already installed)");
+  }
 }
 
 export async function promptInstall(): Promise<boolean> {
