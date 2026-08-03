@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Pill,
@@ -12,6 +13,7 @@ import {
   AlertTriangle,
   CalendarDays,
   BarChart3,
+  Scan,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -22,8 +24,21 @@ import { computeDailyStats, buildDoseLog, lastNDays } from "@/lib/dadcare/dose-l
 import { todayKey, formatTime12 } from "@/lib/dadcare/utils";
 import { StatusBadge } from "@/components/dadcare/shared/medicine-ui";
 import { HealthTipsCard } from "./health-tips-card";
+import { PrescriptionScannerDialog } from "@/components/dadcare/prescription/prescription-scanner-dialog";
 import type { DashboardPage } from "@/lib/dadcare/types";
 import { cn } from "@/lib/utils";
+
+interface ExtractedMedicine {
+  name: string;
+  strength: string;
+  dosage: string;
+  frequency: string;
+  times?: string[];
+  duration: string;
+  instructions?: string;
+  confidence: number;
+  warnings?: string[];
+}
 
 interface DashboardHomeProps {
   onNavigate: (p: DashboardPage) => void;
@@ -31,10 +46,12 @@ interface DashboardHomeProps {
 }
 
 export function DashboardHome({ onNavigate, onAddMedicine }: DashboardHomeProps) {
+  const [scannerOpen, setScannerOpen] = useState(false);
   const currentUser = useDadCareStore((s) => s.currentUser);
   const medicines = useDadCareStore((s) => s.medicines);
   const history = useDadCareStore((s) => s.history);
   const markTaken = useDadCareStore((s) => s.markTaken);
+  const addMedicine = useDadCareStore((s) => s.addMedicine);
   const clock = useClock();
 
   const stats = computeDailyStats(medicines, history);
@@ -111,14 +128,24 @@ export function DashboardHome({ onNavigate, onAddMedicine }: DashboardHomeProps)
                 <div className="text-xs text-white/80">Current time</div>
               </div>
             )}
-            <Button
-              variant="secondary"
-              onClick={onAddMedicine}
-              className="bg-white text-primary hover:bg-white/90"
-            >
-              <Plus className="h-4 w-4" />
-              Add Medicine
-            </Button>
+            <div className="flex gap-2 flex-wrap justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setScannerOpen(true)}
+                className="bg-white/10 text-white hover:bg-white/20 border-white/20"
+              >
+                <Scan className="h-4 w-4" />
+                Scan Prescription
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={onAddMedicine}
+                className="bg-white text-primary hover:bg-white/90"
+              >
+                <Plus className="h-4 w-4" />
+                Add Medicine
+              </Button>
+            </div>
           </div>
         </div>
       </Card>
@@ -358,6 +385,28 @@ export function DashboardHome({ onNavigate, onAddMedicine }: DashboardHomeProps)
           <HealthTipsCard />
         </div>
       </div>
+
+      {/* Prescription Scanner Dialog */}
+      <PrescriptionScannerDialog
+        open={scannerOpen}
+        onOpenChange={setScannerOpen}
+        onMedicinesExtracted={async (extractedMedicines: ExtractedMedicine[]) => {
+          // Add each extracted medicine to the store
+          for (const med of extractedMedicines) {
+            if (med.name) {
+              await addMedicine({
+                name: med.name,
+                strength: med.strength || "",
+                dosage: med.dosage || "",
+                frequency: med.frequency || "Once daily",
+                scheduledTimes: med.times?.length ? med.times : ["08:00"],
+                duration: med.duration || "As needed",
+                instructions: med.instructions || "",
+              });
+            }
+          }
+        }}
+      />
     </div>
   );
 }
