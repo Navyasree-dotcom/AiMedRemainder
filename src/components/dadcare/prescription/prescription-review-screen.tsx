@@ -243,7 +243,7 @@ function MedicineCard({
           "border-t-inherit"
         )}>
           {/* Warnings */}
-          {medicine.warnings?.length > 0 && (
+          {medicine.warnings && medicine.warnings.length > 0 && (
             <div className="rounded border border-yellow-200 dark:border-yellow-900/40 bg-yellow-50 dark:bg-yellow-950/10 p-2">
               {medicine.warnings.map((warning, i) => (
                 <p key={i} className="text-xs text-yellow-700 dark:text-yellow-300">

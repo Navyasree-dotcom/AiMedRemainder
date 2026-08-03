@@ -198,6 +198,10 @@ export function PrescriptionScannerDialog({
             onCameraClick={handleCameraClick}
             onAnalyze={handleAnalyze}
             onCancel={handleCancel}
+            onClearFile={() => {
+              setPreview("");
+              setSelectedFile(null);
+            }}
             fileInputRef={fileInputRef}
             cameraInputRef={cameraInputRef}
           />
@@ -228,8 +232,9 @@ interface UploadScreenProps {
   onCameraClick: () => void;
   onAnalyze: () => void;
   onCancel: () => void;
-  fileInputRef: React.RefObject<HTMLInputElement>;
-  cameraInputRef: React.RefObject<HTMLInputElement>;
+  onClearFile: () => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  cameraInputRef: React.RefObject<HTMLInputElement | null>;
 }
 
 function UploadScreen({
@@ -241,6 +246,7 @@ function UploadScreen({
   onCameraClick,
   onAnalyze,
   onCancel,
+  onClearFile,
   fileInputRef,
   cameraInputRef,
 }: UploadScreenProps) {
@@ -349,10 +355,7 @@ function UploadScreen({
 
           <div className="flex gap-2">
             <Button
-              onClick={() => {
-                setPreview("");
-                setSelectedFile(null);
-              }}
+              onClick={onClearFile}
               variant="outline"
               className="flex-1"
             >

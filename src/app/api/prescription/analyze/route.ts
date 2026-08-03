@@ -109,25 +109,31 @@ If you cannot extract medicine information, return {"medicines": [], "confidence
       : `Extract all medicines from this prescription image. For each medicine, identify: name, strength, dosage, frequency, times, duration, instructions, and your confidence level (0-1). Return ONLY valid JSON, no markdown.`;
 
     console.log(
-      `[Prescription Analyze] Analyzing prescription for user ${session.user.id}, type: ${fileType}`
+      `[Prescription Analyze] Analyzing prescription, type: ${fileType}`
     );
 
-    const response = await model.generateContent([
-      {
-        role: "user",
-        parts: [
-          { text: systemPrompt },
-          { text: userPrompt },
-          fileType === "application/pdf"
-            ? { text: imagePart.text }
-            : imagePart,
-        ],
-      },
-    ]);
+    const contentParts: any[] = [
+      { text: systemPrompt },
+      { text: userPrompt },
+    ];
 
-    const responseText = response.content.parts
-      .map((part) => ("text" in part ? part.text : ""))
-      .join("");
+    // Add image/PDF content
+    if (fileType === "application/pdf") {
+      contentParts.push({ text: imagePart.text });
+    } else {
+      contentParts.push(imagePart);
+    }
+
+    const response = await model.generateContent({
+      contents: [
+        {
+          role: "user",
+          parts: contentParts,
+        },
+      ],
+    });
+
+    const responseText = response.response.text();
 
     console.log("[Prescription Analyze] Raw response length:", responseText.length);
 

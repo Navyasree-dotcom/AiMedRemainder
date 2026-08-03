@@ -394,11 +394,20 @@ export function DashboardHome({ onNavigate, onAddMedicine }: DashboardHomeProps)
           // Add each extracted medicine to the store
           for (const med of extractedMedicines) {
             if (med.name) {
+              const frequencyMap: Record<string, "Once daily" | "Twice daily" | "Three times daily" | "Four times daily" | "As needed"> = {
+                "once daily": "Once daily",
+                "twice daily": "Twice daily",
+                "three times daily": "Three times daily",
+                "four times daily": "Four times daily",
+                "as needed": "As needed",
+              };
+              const freq = (frequencyMap[med.frequency?.toLowerCase() || ""] || "Once daily") as "Once daily" | "Twice daily" | "Three times daily" | "Four times daily" | "As needed";
+              
               await addMedicine({
                 name: med.name,
                 strength: med.strength || "",
                 dosage: med.dosage || "",
-                frequency: med.frequency || "Once daily",
+                frequency: freq,
                 scheduledTimes: med.times?.length ? med.times : ["08:00"],
                 duration: med.duration || "As needed",
                 instructions: med.instructions || "",
