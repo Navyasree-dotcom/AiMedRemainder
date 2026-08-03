@@ -105,3 +105,10 @@ To eliminate this warning, add "type": "module" to /vercel/share/v0-project/pack
  GET /favicon-32.png 404 in 38ms (compile: 3ms, render: 36ms)
 [/api/chat] GEMINI_API_KEY is not set.
  POST /api/chat 503 in 69ms (compile: 48ms, render: 20ms)
+ GET / 200 in 58ms (compile: 6ms, render: 52ms)
+ GET /favicon-16.png 404 in 39ms (compile: 3ms, render: 36ms)
+ GET /favicon-16.png 404 in 167ms (compile: 3ms, render: 165ms)
+ GET /icon-192.png 404 in 132ms (compile: 3ms, render: 129ms)
+ GET /icon-512.png 404 in 94ms (compile: 6ms, render: 88ms)
+ GET /favicon-32.png 404 in 91ms (compile: 34ms, render: 57ms)
+ GET /favicon-32.png 404 in 32ms (compile: 3ms, render: 30ms)
