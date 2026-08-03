@@ -1,6 +1,6 @@
 ▲ Next.js 16.1.3 (Turbopack)
 - Local:         http://localhost:3000
-- Network:       http://100.64.154.208:3000
+- Network:       http://100.64.161.116:3000
 - Environments: .env.development.local, .env
 - Experiments (use with caution):
   · serverActions
@@ -11,26 +11,15 @@
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /vercel/share/v0-project/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✓ Ready in 1034ms
- GET / 200 in 3.1s (compile: 2.7s, render: 315ms)
- GET /favicon-16.png 404 in 127ms (compile: 63ms, render: 64ms)
- GET /icon-192.png 404 in 143ms (compile: 5ms, render: 139ms)
- GET /favicon-16.png 404 in 98ms (compile: 6ms, render: 91ms)
- GET /icon-512.png 404 in 54ms (compile: 5ms, render: 49ms)
- GET /favicon-32.png 404 in 40ms (compile: 3ms, render: 37ms)
- GET /favicon-32.png 404 in 41ms (compile: 3ms, render: 38ms)
- GET /favicon-32.png 404 in 128ms (compile: 3ms, render: 125ms)
- GET /icon-192.png 404 in 87ms (compile: 3ms, render: 84ms)
- GET /favicon-16.png 404 in 49ms (compile: 3ms, render: 46ms)
- GET /icon-512.png 404 in 39ms (compile: 4ms, render: 35ms)
- GET /favicon-32.png 404 in 36ms (compile: 3ms, render: 33ms)
-[/api/chat] GEMINI_API_KEY is not set.
- POST /api/chat 503 in 878ms (compile: 856ms, render: 21ms)
- GET / 200 in 59ms (compile: 6ms, render: 53ms)
- GET /favicon-16.png 404 in 79ms (compile: 4ms, render: 75ms)
- GET /icon-192.png 404 in 113ms (compile: 3ms, render: 111ms)
- GET /favicon-32.png 404 in 76ms (compile: 6ms, render: 70ms)
- GET /favicon-16.png 404 in 72ms (compile: 30ms, render: 43ms)
- GET /icon-512.png 404 in 37ms (compile: 3ms, render: 35ms)
- GET /favicon-32.png 404 in 70ms (compile: 3ms, render: 67ms)
- GET /favicon-16.png 404 in 36ms (compile: 3ms, render: 34ms)
+✓ Ready in 977ms
+ GET / 200 in 2.9s (compile: 2.6s, render: 301ms)
+ GET /favicon-16.png 404 in 165ms (compile: 87ms, render: 78ms)
+ GET /favicon-16.png 404 in 170ms (compile: 5ms, render: 165ms)
+ GET /favicon-32.png 404 in 125ms (compile: 3ms, render: 122ms)
+ GET /icon-192.png 404 in 83ms (compile: 6ms, render: 76ms)
+ GET /icon-512.png 404 in 79ms (compile: 35ms, render: 44ms)
+ GET /favicon-32.png 404 in 43ms (compile: 3ms, render: 40ms)
+ GET /icon-512.png 404 in 99ms (compile: 8ms, render: 91ms)
+ GET /icon-192.png 404 in 45ms (compile: 8ms, render: 38ms)
+ GET /favicon-16.png 404 in 105ms (compile: 3ms, render: 102ms)
+ GET /favicon-32.png 404 in 51ms (compile: 16ms, render: 35ms)
