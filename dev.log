@@ -7,25 +7,24 @@
   ✓ transitionIndicator
 
 ✓ Starting...
-(node:328) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///vercel/share/v0-project/next.config.ts is not specified and it doesn't parse as CommonJS.
+(node:2362) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///vercel/share/v0-project/next.config.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /vercel/share/v0-project/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✓ Ready in 977ms
- GET / 200 in 2.9s (compile: 2.6s, render: 301ms)
- GET /favicon-16.png 404 in 165ms (compile: 87ms, render: 78ms)
- GET /favicon-16.png 404 in 170ms (compile: 5ms, render: 165ms)
- GET /favicon-32.png 404 in 125ms (compile: 3ms, render: 122ms)
- GET /icon-192.png 404 in 83ms (compile: 6ms, render: 76ms)
- GET /icon-512.png 404 in 79ms (compile: 35ms, render: 44ms)
- GET /favicon-32.png 404 in 43ms (compile: 3ms, render: 40ms)
- GET /icon-512.png 404 in 99ms (compile: 8ms, render: 91ms)
- GET /icon-192.png 404 in 45ms (compile: 8ms, render: 38ms)
- GET /favicon-16.png 404 in 105ms (compile: 3ms, render: 102ms)
- GET /favicon-32.png 404 in 51ms (compile: 16ms, render: 35ms)
+✓ Ready in 521ms
+ GET / 200 in 2.4s (compile: 2.1s, render: 293ms)
+ GET /favicon-16.png 404 in 109ms (compile: 50ms, render: 59ms)
+ GET /favicon-32.png 404 in 86ms (compile: 3ms, render: 83ms)
+ GET /icon-512.png 404 in 42ms (compile: 3ms, render: 39ms)
+ GET /icon-512.png 404 in 73ms (compile: 3ms, render: 70ms)
  GET /favicon-32.png 404 in 37ms (compile: 3ms, render: 34ms)
- GET /icon-192.png 404 in 153ms (compile: 8ms, render: 146ms)
- GET /favicon-16.png 404 in 104ms (compile: 7ms, render: 97ms)
- GET /icon-512.png 404 in 61ms (compile: 11ms, render: 50ms)
- GET /favicon-32.png 404 in 35ms (compile: 3ms, render: 32ms)
- GET /favicon-32.png 404 in 44ms (compile: 3ms, render: 40ms)
+ GET /favicon-16.png 404 in 70ms (compile: 3ms, render: 67ms)
+ GET /icon-192.png 404 in 37ms (compile: 3ms, render: 35ms)
+ GET /icon-192.png 404 in 84ms (compile: 15ms, render: 68ms)
+ GET /favicon-16.png 404 in 72ms (compile: 3ms, render: 69ms)
+ GET /favicon-32.png 404 in 32ms (compile: 3ms, render: 29ms)
+ GET /favicon-32.png 404 in 34ms (compile: 3ms, render: 31ms)
+ GET /icon-192.png 404 in 44ms (compile: 4ms, render: 40ms)
+ GET /icon-512.png 404 in 73ms (compile: 3ms, render: 71ms)
+ GET /favicon-16.png 404 in 37ms (compile: 3ms, render: 34ms)
+ GET /favicon-32.png 404 in 61ms (compile: 3ms, render: 58ms)
