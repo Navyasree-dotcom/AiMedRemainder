@@ -13,14 +13,21 @@
  * notifications when running inside the Capacitor Android shell.
  */
 
-import {
-  LocalNotifications,
-  ScheduleOptions,
-  ActionPerformed,
-  Notification,
-  PermissionStatus,
-} from "@capacitor/local-notifications";
 import { isNativeApp } from "./platform";
+
+// Dynamically import Capacitor plugins only in native environment
+let LocalNotifications: any = null;
+
+if (typeof window !== "undefined" && isNativeApp()) {
+  import("@capacitor/local-notifications").then((module) => {
+    LocalNotifications = module.LocalNotifications;
+  });
+}
+
+type ScheduleOptions = any;
+type ActionPerformed = any;
+type Notification = any;
+type PermissionStatus = any;
 
 // ─── Notification Channel IDs ─────────────────────────────────────────────────
 
@@ -51,6 +58,10 @@ let _actionCallback: ((data: {
 export async function initNativeNotifications(): Promise<boolean> {
   if (!isNativeApp()) return false;
   if (_initialized) return true;
+  if (!LocalNotifications) {
+    console.warn("[DadCare Native] LocalNotifications not available");
+    return false;
+  }
 
   try {
     // 1. Create Android notification channels
@@ -58,7 +69,7 @@ export async function initNativeNotifications(): Promise<boolean> {
 
     // 2. Request permissions
     const permResult = await requestPermissions();
-    if (permResult.display !== "granted") {
+    if (permResult?.display !== "granted") {
       console.warn("[DadCare Native] Notification permission not granted:", permResult);
       return false;
     }
@@ -102,11 +113,11 @@ export async function initNativeNotifications(): Promise<boolean> {
  * sound, vibration, and lock screen visibility.
  */
 async function createChannels(): Promise<void> {
-  if (!isNativeApp()) return;
+  if (!isNativeApp() || !LocalNotifications) return;
 
   try {
     // @ts-expect-error createChannel is available on Android
-    await LocalNotifications.createChannel({
+    await LocalNotifications?.createChannel({
       id: CHANNEL_MEDICINE,
       name: "Medicine Reminders",
       description: "Daily medicine dose reminders with sound and vibration",
@@ -119,7 +130,7 @@ async function createChannels(): Promise<void> {
     });
 
     // @ts-expect-error createChannel is available on Android
-    await LocalNotifications.createChannel({
+    await LocalNotifications?.createChannel({
       id: CHANNEL_URGENT,
       name: "Urgent Medicine Alerts",
       description: "High priority alerts for missed medicines",
@@ -144,6 +155,7 @@ async function createChannels(): Promise<void> {
  * - SCHEDULE_EXACT_ALARM (Android 12+)
  */
 async function requestPermissions(): Promise<PermissionStatus> {
+  if (!LocalNotifications) return null;
   const result = await LocalNotifications.requestPermissions();
   console.log("[DadCare Native] Permission result:", result);
   return result;
@@ -154,10 +166,11 @@ async function requestPermissions(): Promise<PermissionStatus> {
  * notifications to be displayed.
  */
 async function checkSystemSettings(): Promise<boolean> {
+  if (!LocalNotifications) return true;
   try {
     // Try the Android-specific settings check if available
     // @ts-expect-error - Android-specific API that may not exist in all versions
-    const result = await LocalNotifications.checkAndroidNotificationSettings?.();
+    const result = await LocalNotifications?.checkAndroidNotificationSettings?.();
     if (result) return true;
   } catch {
     // API may not be available - assume enabled
@@ -191,7 +204,7 @@ export async function scheduleAllReminders(
   }>,
   date?: string,
 ): Promise<void> {
-  if (!isNativeApp() || !_initialized) return;
+  if (!isNativeApp() || !_initialized || !LocalNotifications) return;
 
   try {
     // Cancel all existing scheduled notifications first
@@ -261,8 +274,8 @@ export async function scheduleAllReminders(
     }
 
     if (notifications.notifications.length > 0) {
-      const result = await LocalNotifications.schedule(notifications);
-      console.log(`[DadCare Native] Scheduled ${result.notifications.length} notifications`);
+      const result = await LocalNotifications?.schedule(notifications);
+      console.log(`[DadCare Native] Scheduled ${result?.notifications?.length || 0} notifications`);
 
       // Schedule next-day reminders at midnight
       await scheduleNextDayCheck();
@@ -371,12 +384,12 @@ function hashNotificationId(
  * Called when medicines change or when all are taken.
  */
 export async function cancelAllReminders(): Promise<void> {
-  if (!isNativeApp()) return;
+  if (!isNativeApp() || !LocalNotifications) return;
 
   try {
-    const pending = await LocalNotifications.getPending();
-    if (pending.notifications.length > 0) {
-      await LocalNotifications.cancel(pending);
+    const pending = await LocalNotifications?.getPending();
+    if (pending?.notifications?.length > 0) {
+      await LocalNotifications?.cancel(pending);
       console.log(`[DadCare Native] Cancelled ${pending.notifications.length} pending notifications`);
     }
   } catch (error) {
@@ -393,12 +406,12 @@ export async function cancelDoseReminders(
   scheduledTime: string,
   date?: string,
 ): Promise<void> {
-  if (!isNativeApp()) return;
+  if (!isNativeApp() || !LocalNotifications) return;
 
   try {
     const today = date || getTodayKey();
-    const pending = await LocalNotifications.getPending();
-    const toCancel = pending.notifications.filter((n) => {
+    const pending = await LocalNotifications?.getPending();
+    const toCancel = pending?.notifications?.filter((n) => {
       const extra = (n as unknown as { extra?: Record<string, string> }).extra;
       return (
         extra?.medicineId === medicineId &&
@@ -430,12 +443,12 @@ export async function snoozeNotification(data: {
   scheduledTime: string;
   date: string;
 }): Promise<void> {
-  if (!isNativeApp()) return;
+  if (!isNativeApp() || !LocalNotifications) return;
 
   try {
     const snoozeTime = new Date(Date.now() + 10 * 60 * 1000);
 
-    await LocalNotifications.schedule({
+    await LocalNotifications?.schedule({
       notifications: [
         buildNotification({
           ...data,
@@ -507,9 +520,9 @@ function handleActionPerformed(notification: ActionPerformed): void {
  * Get the current notification permission status.
  */
 export async function getNativePermissionStatus(): Promise<PermissionStatus | null> {
-  if (!isNativeApp()) return null;
+  if (!isNativeApp() || !LocalNotifications) return null;
   try {
-    return await LocalNotifications.checkPermissions();
+    return await LocalNotifications?.checkPermissions();
   } catch {
     return null;
   }
@@ -533,13 +546,13 @@ export async function areNativeNotificationsReady(): Promise<boolean> {
  * This ensures reminders continue working across days without the app being open.
  */
 async function scheduleNextDayCheck(): Promise<void> {
-  if (!isNativeApp()) return;
+  if (!isNativeApp() || !LocalNotifications) return;
 
   try {
     const midnight = new Date();
     midnight.setHours(24, 0, 0, 0); // Next midnight
 
-    await LocalNotifications.schedule({
+    await LocalNotifications?.schedule({
       notifications: [
         {
           title: "DadCare",
