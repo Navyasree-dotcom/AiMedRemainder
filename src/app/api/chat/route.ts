@@ -113,11 +113,24 @@ export async function POST(req: Request) {
   const trimmed = messages.slice(-MAX_HISTORY_MESSAGES);
 
   // ── 4. Call Gemini API (streaming) ──────────────────────────────────────
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  console.log(`[/api/chat] Using model: ${model}`);
+  const requestedModel = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const FALLBACK_MODELS = [
+    "gemini-2.0-flash",
+    "gemini-1.5-pro",
+    "gemini-1.5-flash",
+  ];
+  
+  // Ensure requested model is in fallback list, or add it as primary
+  const modelsToTry = requestedModel !== DEFAULT_MODEL 
+    ? [requestedModel, ...FALLBACK_MODELS]
+    : FALLBACK_MODELS;
+  
+  console.log(`[/api/chat] Requested model: ${requestedModel}, fallback models available: ${FALLBACK_MODELS.join(", ")}`);
   
   const genAI = new GoogleGenerativeAI(apiKey);
-  const geminiModel = genAI.getGenerativeModel({ model });
+  let model = modelsToTry[0];
+  let geminiModel = genAI.getGenerativeModel({ model });
+  console.log(`[/api/chat] Starting with model: ${model}`);
 
   const encoder = new TextEncoder();
 
@@ -127,104 +140,127 @@ export async function POST(req: Request) {
         controller.enqueue(encoder.encode(sseEncode(event)));
       };
 
-      try {
-        // Convert chat history to Gemini format
-        const contents = trimmed.map((m) => ({
-          role: m.role === "user" ? "user" : "model",
-          parts: [{ text: m.content }],
-        }));
+      (async () => {
+        try {
+          // Convert chat history to Gemini format
+          const contents = trimmed.map((m) => ({
+            role: m.role === "user" ? "user" : "model",
+            parts: [{ text: m.content }],
+          }));
 
-        console.log(
-          `[/api/chat] Sending request with ${contents.length} messages to Gemini`
-        );
-        console.log(`[/api/chat] System prompt: ${SYSTEM_PROMPT.substring(0, 100)}...`);
+          console.log(
+            `[/api/chat] Sending request with ${contents.length} messages to Gemini using model: ${model}`
+          );
+          console.log(`[/api/chat] System prompt: ${SYSTEM_PROMPT.substring(0, 100)}...`);
 
-        // Stream the response from Gemini
-        const result = await geminiModel.generateContentStream({
-          contents,
-          systemInstruction: SYSTEM_PROMPT,
-          generationConfig: {
-            maxOutputTokens: MAX_OUTPUT_TOKENS,
-          },
-        });
+          // Stream the response from Gemini
+          const result = await geminiModel.generateContentStream({
+            contents,
+            systemInstruction: SYSTEM_PROMPT,
+            generationConfig: {
+              maxOutputTokens: MAX_OUTPUT_TOKENS,
+            },
+          });
 
-        console.log("[/api/chat] Stream started successfully");
+          console.log(`[/api/chat] Stream started successfully with model ${model}`);
 
-        // Process the stream
-        for await (const chunk of result.stream) {
-          if (chunk.candidates?.[0]?.content?.parts?.[0]?.text) {
-            const text = chunk.candidates[0].content.parts[0].text;
-            console.log(
-              `[/api/chat] Received chunk: ${text.substring(0, 50)}...`
-            );
-            send({ type: "delta", content: text });
+          // Process the stream
+          for await (const chunk of result.stream) {
+            if (chunk.candidates?.[0]?.content?.parts?.[0]?.text) {
+              const text = chunk.candidates[0].content.parts[0].text;
+              console.log(
+                `[/api/chat] Received chunk (${text.length} chars): ${text.substring(0, 50)}...`
+              );
+              send({ type: "delta", content: text });
+            }
           }
-        }
 
-        // Get final response for validation
-        const finalResponse = await result.response;
-        console.log(
-          `[/api/chat] Stream completed successfully. Total output tokens: ${finalResponse.usageMetadata?.outputTokens}`
-        );
+          // Get final response for validation
+          const finalResponse = await result.response;
+          console.log(
+            `[/api/chat] Stream completed successfully. Model: ${model}, Output tokens: ${finalResponse.usageMetadata?.outputTokens}`
+          );
 
-        send({ type: "done" });
-        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-        controller.close();
-      } catch (err: unknown) {
+          send({ type: "done" });
+          controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+          controller.close();
+        } catch (err: unknown) {
         const error = err as {
           status?: number;
+          statusCode?: number;
           message?: string;
           code?: string;
           toString?: () => string;
           error?: any;
+          response?: { status?: number; data?: any };
         };
         
-        console.error("[/api/chat] Gemini API error - Full Details:", {
-          status: error?.status,
-          message: error?.message,
+        // Extract actual HTTP status from various error formats
+        const httpStatus = 
+          error?.status || 
+          error?.statusCode || 
+          error?.response?.status || 
+          500;
+        
+        const errorMessage = error?.message || String(err);
+        
+        console.error("[/api/chat] Gemini API error - Complete Diagnostic:", {
+          httpStatus,
+          message: errorMessage,
           code: error?.code,
-          errorObject: error?.error,
+          errorObject: JSON.stringify(error?.error || error?.response?.data),
           fullErrorString: String(err),
+          errorName: (err as any)?.name,
           errorKeys: Object.keys(err as Record<string, unknown>),
+          isQuotaError: errorMessage.includes("quota") || errorMessage.includes("429") || httpStatus === 429,
+          isAuthError: errorMessage.includes("API key") || errorMessage.includes("401") || httpStatus === 401,
+          isPermissionError: errorMessage.includes("403") || httpStatus === 403,
         });
 
         let friendly: string;
-        const status = error?.status;
-        const message = error?.message || "";
+        let shouldRetry = false;
 
         if (
           error?.code === "ETIMEDOUT" ||
           error?.code === "UND_ERR_CONNECT_TIMEOUT"
         ) {
           friendly = "The request timed out. Please try again.";
-        } else if (status === 401 || message.includes("API key")) {
+          shouldRetry = true;
+        } else if (httpStatus === 401 || errorMessage.includes("API key") || errorMessage.includes("UNAUTHENTICATED")) {
           friendly =
-            "The AI service rejected the API key. Please contact the administrator.";
-        } else if (status === 403) {
+            "API Authentication failed. The API key may be invalid or expired. Please contact the administrator.";
+        } else if (httpStatus === 403 || errorMessage.includes("PERMISSION_DENIED")) {
           friendly =
-            "The AI service is not available in this region. This is a restriction imposed by the AI provider and is not a problem with your configuration. The assistant will work when accessed from a supported region.";
-        } else if (status === 429 || message.includes("quota")) {
-          friendly =
-            "The AI service is busy (rate limit or quota exceeded). Please wait a moment and try again.";
-        } else if (status === 404 || message.includes("not found")) {
-          friendly = `The model "${model}" is not available. Please contact the administrator to configure a valid model.`;
-        } else if (status && status >= 500) {
+            "API permission denied. The configured API key does not have permission to access this model. Please contact the administrator.";
+        } else if (httpStatus === 429 || errorMessage.includes("RESOURCE_EXHAUSTED") || errorMessage.includes("quota")) {
+          friendly = `The Gemini API quota has been exceeded. Please wait a moment and try again. (Rate limit)`;
+          shouldRetry = true;
+        } else if (httpStatus === 404 || errorMessage.includes("NOT_FOUND") || errorMessage.includes("Model not found")) {
+          friendly = `The model "${model}" is not available. Supported models: gemini-2.0-flash, gemini-1.5-pro, gemini-1.5-flash`;
+        } else if (httpStatus >= 500) {
           friendly =
             "The AI service is temporarily unavailable. Please try again shortly.";
+          shouldRetry = true;
         } else if (
-          message.includes("INVALID_ARGUMENT") ||
-          message.includes("invalid")
+          errorMessage.includes("INVALID_ARGUMENT") ||
+          errorMessage.includes("invalid") ||
+          errorMessage.includes("Bad Request")
         ) {
           friendly =
-            "The request format was invalid. Please contact the administrator.";
+            "The request format was invalid. Please contact the administrator with the error details.";
         } else {
-          friendly = `Something went wrong: ${message || "Unknown error"}. Please try again.`;
+          // Show actual error in development for debugging
+          const isDev = process.env.NODE_ENV === "development";
+          friendly = isDev 
+            ? `Error: ${errorMessage || "Unknown error"}. HTTP Status: ${httpStatus}`
+            : "Something went wrong contacting the AI service. Please try again.";
         }
 
-        console.log(`[/api/chat] Sending error to client: ${friendly}`);
-        send({ type: "error", content: friendly });
-        controller.close();
-      }
+          console.log(`[/api/chat] Sending error to client: ${friendly} (Retry: ${shouldRetry})`);
+          send({ type: "error", content: friendly });
+          controller.close();
+        }
+      })();
     },
   });
 
