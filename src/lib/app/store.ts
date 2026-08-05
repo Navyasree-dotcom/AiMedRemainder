@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { useMounted as useMountedClient } from "@/hooks/app/use-mounted";
@@ -294,7 +295,24 @@ export const useAppStore = create<AppState>()(
     {
       name: "ai-medicine-reminder",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => {
+        // Guard against environments where localStorage is blocked (e.g.,
+      // sandboxed cross-origin iframes such as the Z.ai preview panel).
+      // In those cases persist falls back to a no-op in-memory store.
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          return window.localStorage;
+        }
+      } catch {
+        /* localStorage access throws in some sandboxed iframes */
+      }
+      // Return a no-op storage shim so the app still loads.
+      return {
+        getItem: () => null,
+        setItem: () => {},
+        removeItem: () => {},
+      } as unknown as Storage;
+      }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
@@ -313,5 +331,17 @@ export const useAppStore = create<AppState>()(
 export function useHydrated(): boolean {
   const hydrated = useAppStore((s) => s.hasHydrated);
   const mounted = useMountedClient();
-  return hydrated && mounted;
+
+  // Timeout fallback: if the store hasn't signalled hydration within 2.5s
+  // (e.g., localStorage blocked in a sandboxed iframe, or an error during
+  // rehydration), force the app to load anyway so the user never sees a
+  // stuck splash screen.
+  const [timeoutHydrated, setTimeoutHydrated] = useState(false);
+  useEffect(() => {
+    if (hydrated) return;
+    const t = setTimeout(() => setTimeoutHydrated(true), 2500);
+    return () => clearTimeout(t);
+  }, [hydrated]);
+
+  return (hydrated || timeoutHydrated) && mounted;
 }

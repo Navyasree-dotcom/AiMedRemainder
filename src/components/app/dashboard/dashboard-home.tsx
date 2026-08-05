@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Pill,
@@ -9,6 +10,7 @@ import {
   Plus,
   ArrowRight,
   Activity,
+  Scan,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -19,6 +21,7 @@ import { computeDailyStats, buildDoseLog } from "@/lib/app/dose-log";
 import { todayKey, formatTime12 } from "@/lib/app/utils";
 import { StatusBadge } from "@/components/app/shared/medicine-ui";
 import { HealthTipsCard } from "./health-tips-card";
+import { ScanPrescriptionDialog } from "./scan-prescription-dialog";
 import type { DashboardPage } from "@/lib/app/types";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +36,7 @@ export function DashboardHome({ onNavigate, onAddMedicine }: DashboardHomeProps)
   const history = useAppStore((s) => s.history);
   const markTaken = useAppStore((s) => s.markTaken);
   const clock = useClock();
+  const [scanOpen, setScanOpen] = useState(false);
 
   const stats = computeDailyStats(medicines, history);
   const today = todayKey();
@@ -81,14 +85,24 @@ export function DashboardHome({ onNavigate, onAddMedicine }: DashboardHomeProps)
                 <div className="text-xs text-white/80">Current time</div>
               </div>
             )}
-            <Button
-              variant="secondary"
-              onClick={onAddMedicine}
-              className="bg-white text-primary hover:bg-white/90"
-            >
-              <Plus className="h-4 w-4" />
-              Add Medicine
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                variant="secondary"
+                onClick={onAddMedicine}
+                className="bg-white text-primary hover:bg-white/90"
+              >
+                <Plus className="h-4 w-4" />
+                Add Medicine
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setScanOpen(true)}
+                className="bg-white/90 text-primary hover:bg-white"
+              >
+                <Scan className="h-4 w-4" />
+                Scan Prescription
+              </Button>
+            </div>
           </div>
         </div>
       </Card>
@@ -196,6 +210,8 @@ export function DashboardHome({ onNavigate, onAddMedicine }: DashboardHomeProps)
 
         <HealthTipsCard />
       </div>
+
+      <ScanPrescriptionDialog open={scanOpen} onOpenChange={setScanOpen} />
     </div>
   );
 }

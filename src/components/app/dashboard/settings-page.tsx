@@ -18,6 +18,8 @@ import {
   Mail,
   CheckCircle2,
   AlertCircle,
+  Send,
+  Loader2,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,10 +41,10 @@ import { useAppStore } from "@/lib/app/store";
 import {
   notificationsSupported,
   requestPermission,
-} from "@/lib/app/notifications";
+  scheduleTestReminder,
+} from "@/lib/app/reminder-scheduler";
 import { useMounted } from "@/hooks/app/use-mounted";
 import { useNotificationPermission } from "@/hooks/app/use-notification-permission";
-import { PushNotificationsSection } from "./push-notifications-section";
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -61,9 +63,28 @@ export function SettingsPage() {
   const { toast } = useToast();
 
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [testing, setTesting] = useState(false);
   const permission = useNotificationPermission();
 
   const isDark = mounted && theme === "dark";
+
+  async function handleTestReminder() {
+    setTesting(true);
+    const res = await scheduleTestReminder();
+    setTesting(false);
+    if (res.ok) {
+      toast({
+        title: "Test reminder scheduled",
+        description: "A notification will appear in about 1 minute.",
+      });
+    } else {
+      toast({
+        title: "Could not schedule test",
+        description: res.error || "Please enable notifications first.",
+        variant: "destructive",
+      });
+    }
+  }
 
   async function handleNotificationsToggle(checked: boolean) {
     if (checked) {
@@ -222,6 +243,28 @@ export function SettingsPage() {
             </div>
           )}
 
+          {settings.notificationsEnabled && (
+            <div className="mt-3 flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleTestReminder}
+                disabled={testing}
+                className="gap-1.5"
+              >
+                {testing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                Test Reminder
+              </Button>
+              <span className="text-xs text-muted-foreground">
+                Sends a test notification in ~1 minute
+              </span>
+            </div>
+          )}
+
           <div className="my-3 h-px bg-border" />
 
           <ToggleRow
@@ -234,9 +277,6 @@ export function SettingsPage() {
           />
         </div>
       </SettingsSection>
-
-      {/* Push Notifications */}
-      <PushNotificationsSection />
 
       {/* Data */}
       <SettingsSection

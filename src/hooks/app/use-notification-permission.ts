@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { notificationsSupported } from "@/lib/app/notifications";
+import { notificationsSupported } from "@/lib/app/reminder-scheduler";
 
 export type PermissionState = NotificationPermission | "unsupported";
 

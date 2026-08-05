@@ -14,6 +14,7 @@ import {
   Clock,
   StickyNote,
   CalendarClock,
+  Scan,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,7 @@ import {
   STATUS_META,
 } from "@/components/app/shared/medicine-ui";
 import { MedicineFormDialog } from "./medicine-form-dialog";
+import { ScanPrescriptionDialog } from "./scan-prescription-dialog";
 import { cn } from "@/lib/utils";
 
 type Filter = "all" | "taken" | "pending";
@@ -54,6 +56,7 @@ export function MedicineManager() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Medicine | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Medicine | null>(null);
+  const [scanOpen, setScanOpen] = useState(false);
 
   const today = todayKey();
   const todayDoses = useMemo(
@@ -127,10 +130,17 @@ export function MedicineManager() {
             Manage reminders and track each medicine.
           </p>
         </div>
-        <Button onClick={openAdd} className="gap-1.5">
-          <Plus className="h-4 w-4" />
-          Add Medicine
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={() => setScanOpen(true)} variant="outline" className="gap-1.5">
+            <Scan className="h-4 w-4" />
+            <span className="hidden sm:inline">Scan Prescription</span>
+            <span className="sm:hidden">Scan</span>
+          </Button>
+          <Button onClick={openAdd} className="gap-1.5">
+            <Plus className="h-4 w-4" />
+            Add Medicine
+          </Button>
+        </div>
       </div>
 
       {/* Search + filter */}
@@ -226,6 +236,8 @@ export function MedicineManager() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ScanPrescriptionDialog open={scanOpen} onOpenChange={setScanOpen} />
     </div>
   );
 }

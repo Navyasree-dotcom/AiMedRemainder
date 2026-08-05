@@ -20,10 +20,10 @@ If users describe a possible emergency, advise them to seek immediate medical ca
 Always be polite, professional, concise, and helpful.`;
 
 /**
- * Default model. gemini-2.5-flash is used unless overridden by the GEMINI_MODEL env var.
- * Kept configurable so the same codebase works with any Gemini model.
+ * Default model. GPT-5 is used unless overridden by the OPENAI_MODEL env var.
+ * Kept configurable so the same codebase works with any OpenAI model.
  */
-export const DEFAULT_MODEL = "gemini-2.5-flash";
+export const DEFAULT_MODEL = "gpt-5";
 
 /** Maximum number of prior messages sent to the API (keeps token usage bounded). */
 export const MAX_HISTORY_MESSAGES = 20;

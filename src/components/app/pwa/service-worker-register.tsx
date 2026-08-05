@@ -5,68 +5,46 @@ import { useEffect } from "react";
 /**
  * Registers the service worker on the client after first paint.
  *
- * - Only runs in production (skipped during `next dev` to avoid caching dev
- *   assets that change on every HMR).
- * - Logs success/failure to the console for easy debugging.
- * - Required for Android Chrome PWA installability and push notifications.
+ * - Registers in BOTH development and production so that notification features
+ *   (which require navigator.serviceWorker.ready) work during testing.
+ * - Forces the new SW to activate immediately (skipWaiting) so SW updates
+ *   take effect without needing to close all tabs.
+ * - Logs registration success/failure for debugging.
  */
 export function ServiceWorkerRegister() {
   useEffect(() => {
-    if (typeof window === "undefined") {
-      console.log("[ServiceWorkerRegister] Skipping: window is undefined (SSR)");
-      return;
-    }
+    if (typeof window === "undefined") return;
+    if (!("serviceWorker" in navigator)) return;
 
-    if (!("serviceWorker" in navigator)) {
-      console.warn("[ServiceWorkerRegister] Service Worker not supported in this browser");
-      return;
-    }
+    const register = () => {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .then((reg) => {
+          console.log("[PWA] Service Worker registered:", reg.scope);
 
-    const register = async () => {
-      try {
-        console.log("[ServiceWorkerRegister] Registering service worker at /sw.js");
-        const reg = await navigator.serviceWorker.register("/sw.js", {
-          scope: "/",
-          updateViaCache: "none", // Always check for updates on server
+          // Check for updates every 10 minutes.
+          setInterval(() => reg.update().catch(() => {}), 10 * 60 * 1000);
+
+          // When a new SW takes control, reload once so the page uses the new SW.
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (refreshing) return;
+            refreshing = true;
+            console.log("[PWA] Controller changed — reloading to use new SW");
+            window.location.reload();
+          });
+        })
+        .catch((err) => {
+          console.warn("[PWA] Service worker registration failed:", err);
         });
-        console.log("[ServiceWorkerRegister] Service Worker registered successfully", reg);
-        console.log("[ServiceWorkerRegister] Active worker:", reg.active?.state || "not active yet");
-
-        // Check for updates periodically (every 6 hours)
-        const checkUpdates = async () => {
-          try {
-            console.log("[ServiceWorkerRegister] Checking for SW updates...");
-            await reg.update();
-          } catch (err) {
-            console.warn("[ServiceWorkerRegister] Service Worker update check failed:", err);
-          }
-        };
-
-        // Check immediately after registration
-        checkUpdates();
-
-        // Check every 6 hours
-        const updateInterval = setInterval(checkUpdates, 6 * 60 * 60 * 1000);
-
-        return () => clearInterval(updateInterval);
-      } catch (err) {
-        console.error("[ServiceWorkerRegister] Service Worker registration failed:", err);
-        if (err instanceof Error) {
-          console.error("[ServiceWorkerRegister] Error details:", err.message);
-        }
-      }
     };
 
-    // Register after window load to avoid competing with first paint
+    // Register after window load so it doesn't compete with first paint.
     if (document.readyState === "complete") {
-      console.log("[ServiceWorkerRegister] Window already loaded, registering immediately");
       register();
     } else {
-      console.log("[ServiceWorkerRegister] Waiting for window load event...");
-      window.addEventListener("load", () => {
-        console.log("[ServiceWorkerRegister] Window loaded, registering SW");
-        register();
-      }, { once: true });
+      window.addEventListener("load", register, { once: true });
+      return () => window.removeEventListener("load", register);
     }
   }, []);
 

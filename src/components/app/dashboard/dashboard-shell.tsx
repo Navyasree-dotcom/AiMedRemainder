@@ -20,7 +20,6 @@ import { BrandMark, BrandWordmark } from "@/components/app/shared/brand";
 import { ThemeToggle } from "@/components/app/shared/theme-toggle";
 import { InstallButton } from "@/components/app/pwa/install-button";
 import { NAV_ITEMS } from "./nav-config";
-import { useClock } from "@/hooks/app/use-clock";
 import { cn } from "@/lib/utils";
 
 interface DashboardShellProps {
@@ -37,7 +36,6 @@ export function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const currentUser = useAppStore((s) => s.currentUser);
   const logout = useAppStore((s) => s.logout);
-  const clock = useClock();
   const activeItem = NAV_ITEMS.find((n) => n.id === activePage) ?? NAV_ITEMS[0];
 
   function go(p: DashboardPage) {
@@ -81,16 +79,6 @@ export function DashboardShell({
         </div>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
-          {clock && (
-            <div className="hidden text-right sm:block">
-              <div className="text-sm font-semibold tabular-nums">
-                {clock.timeStr}
-              </div>
-              <div className="text-[11px] text-muted-foreground">
-                {clock.dateStr}
-              </div>
-            </div>
-          )}
           <InstallButton className="hidden sm:inline-flex" />
           <ThemeToggle />
           <DropdownMenu>
