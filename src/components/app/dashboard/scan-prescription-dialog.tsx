@@ -319,7 +319,20 @@ export function ScanPrescriptionDialog({
         body: JSON.stringify({ data: pendingFile.data, mimeType: pendingFile.mimeType }),
       });
 
-      const data: ScanPrescriptionResponse = await res.json();
+      // Safely parse the response — handle non-JSON error pages (HTML 404/500).
+      let data: ScanPrescriptionResponse;
+      try {
+        data = await res.json();
+      } catch {
+        // The server returned HTML (error page) instead of JSON.
+        throw new Error(
+          res.status === 404
+            ? "The scanner service is not available. Please try again later."
+            : res.status >= 500
+              ? "The server encountered an error. Please try again."
+              : "Could not analyze the prescription. Please try again.",
+        );
+      }
 
       if (!res.ok || !data.ok) {
         throw new Error(data.error || "Failed to scan the prescription.");

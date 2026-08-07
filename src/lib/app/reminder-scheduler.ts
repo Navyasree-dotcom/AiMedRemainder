@@ -46,6 +46,8 @@ export interface ScheduledReminder {
   tag: string;
   /** Extra data passed to the SW (medicineId, scheduledTime, etc.). */
   payload: Record<string, string>;
+  /** Repeat at the same time every day on native devices. */
+  repeatDaily?: boolean;
 }
 
 /** Check if running inside Capacitor (native Android/iOS). */
@@ -149,8 +151,14 @@ export async function scheduleReminder(reminder: ScheduledReminder): Promise<voi
   if (isNative()) {
     try {
       const { LocalNotifications } = await import("@capacitor/local-notifications");
+      const permission = await LocalNotifications.requestPermissions();
+      if (permission.display !== "granted") {
+        console.warn("[ReminderScheduler] Native notification permission was not granted");
+        return;
+      }
+
       const numId = Math.abs(
-        [...reminder.id].reduce((h, c) => (h = (h << 5) - h + c.charCodeAt(0)) | 0, 0),
+        [...reminder.id].reduce((h, c) => (h << 5) - h + c.charCodeAt(0), 0),
       ) % 1000000;
       const at = new Date(Date.now() + reminder.delayMs);
       await LocalNotifications.schedule({
@@ -159,12 +167,16 @@ export async function scheduleReminder(reminder: ScheduledReminder): Promise<voi
             id: numId,
             title: reminder.title,
             body: reminder.body,
-            schedule: { at, repeats: false },
+            schedule: reminder.repeatDaily
+              ? { at, repeats: true, every: "day" }
+              : { at, repeats: false },
             extra: reminder.payload,
           },
         ],
       });
-      console.log(`[ReminderScheduler] Scheduled (native): "${reminder.title}"`);
+      console.log(
+        `[ReminderScheduler] Scheduled (native, ${reminder.repeatDaily ? "daily" : "one-shot"}): "${reminder.title}"`,
+      );
     } catch (err) {
       console.warn(`[ReminderScheduler] Native schedule failed:`, err);
     }
@@ -269,6 +281,7 @@ export async function scheduleMedicineReminders(medicine: Medicine): Promise<voi
         instructions: medicine.notes,
         scheduledTime: time,
       },
+      repeatDaily: true,
     });
   }
   console.log(`[ReminderScheduler] Medicine reminders scheduled: "${medicine.name}"`);

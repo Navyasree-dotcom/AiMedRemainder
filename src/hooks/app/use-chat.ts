@@ -122,8 +122,13 @@ export function useChat(options: UseChatOptions = {}) {
           return;
         }
 
-        // Parse the JSON response (non-streaming for maximum reliability).
-        const data = await response.json();
+        // Parse the JSON response — handle non-JSON error pages safely.
+        let data: { ok?: boolean; content?: string; error?: string };
+        try {
+          data = await response.json();
+        } catch {
+          data = { ok: false, error: "The server returned an unexpected response. Please try again." };
+        }
 
         if (data.ok && data.content) {
           completed = true;
