@@ -122,88 +122,28 @@ export function useChat(options: UseChatOptions = {}) {
           return;
         }
 
-        if (!response.body) {
-          throw new Error("No response body received from the server.");
+        // Parse the JSON response (non-streaming for maximum reliability).
+        const data = await response.json();
+
+        if (data.ok && data.content) {
+          completed = true;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMsg.id
+                ? { ...m, content: data.content, streaming: false }
+                : m,
+            ),
+          );
+        } else {
+          const errorMsg = data.error || "No response was received. Please try again.";
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMsg.id
+                ? { ...m, content: errorMsg, streaming: false, error: true }
+                : m,
+            ),
+          );
         }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let receivedAny = false;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-
-          for (const line of lines) {
-            const trimmedLine = line.trim();
-            if (!trimmedLine.startsWith("data:")) continue;
-
-            const data = trimmedLine.slice(5).trim();
-            if (data === "[DONE]") continue;
-
-            try {
-              const event = JSON.parse(data);
-              if (event.type === "delta") {
-                receivedAny = true;
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === assistantMsg.id
-                      ? { ...m, content: m.content + event.content }
-                      : m,
-                  ),
-                );
-              } else if (event.type === "done") {
-                completed = true;
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === assistantMsg.id ? { ...m, streaming: false } : m,
-                  ),
-                );
-              } else if (event.type === "error") {
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === assistantMsg.id
-                      ? {
-                          ...m,
-                          content: event.content,
-                          streaming: false,
-                          error: true,
-                        }
-                      : m,
-                  ),
-                );
-              }
-            } catch {
-              /* skip malformed event */
-            }
-          }
-        }
-
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantMsg.id
-              ? {
-                  ...m,
-                  streaming: false,
-                  // Preserve any error content already set by an error event.
-                  // Only show the "no response" fallback if nothing was received
-                  // AND no error was already captured.
-                  content:
-                    receivedAny || m.error
-                      ? m.content
-                      : "No response was received. Please try again.",
-                  error: receivedAny ? m.error : true,
-                }
-              : m,
-          ),
-        );
-        if (receivedAny && !completed) completed = true;
       } catch (err) {
         const e = err as { name?: string };
         if (e?.name === "AbortError") {

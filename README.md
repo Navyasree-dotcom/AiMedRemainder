@@ -91,25 +91,11 @@ cp .env.example .env.local
 
 > The API key is read **only on the server** (API route). It is never exposed to the browser or bundled into client code.
 
-### Push Notifications (Web Push)
+### Medicine Reminders (Local Notifications)
 
-Background push notifications require VAPID keys. Generate them:
+Medicine reminders use the browser's local Notification API — no backend, VAPID keys, or push server required. Reminders fire while the app is open or the PWA is running. The phone's default notification sound is used (no custom audio).
 
-```bash
-bun -e "console.log(JSON.stringify(require('web-push').generateVAPIDKeys()))"
-```
-
-Then add to `.env.local` (and to Vercel Environment Variables for deployment):
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `VAPID_PUBLIC_KEY` | **Yes** (for Push) | VAPID public key |
-| `VAPID_PRIVATE_KEY` | **Yes** (for Push) | VAPID private key (server-only) |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | **Yes** (for Push) | Same as `VAPID_PUBLIC_KEY` (exposed to client — safe) |
-| `VAPID_SUBJECT` | No | Default: `mailto:admin@ai-medicine-reminder.app` |
-| `CRON_SECRET` | **Yes** (for Push) | Secret token to protect the cron endpoint |
-
-**Vercel Cron:** The `vercel.json` file configures a cron job that runs every minute, checking for due reminders and sending push notifications. Vercel automatically sends the `CRON_SECRET` as a Bearer token.
+To enable: go to **Settings → Preferences → Browser Notifications** and toggle it on. Grant notification permission when prompted.
 
 Optional: regenerate PWA icons from the SVG source:
 

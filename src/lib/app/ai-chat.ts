@@ -1,8 +1,11 @@
 /**
  * Shared AI chat types, constants, and validation.
  *
- * These are used by both the backend API route and the frontend chat page so
- * the contract stays in sync.
+ * Used by both the backend API route and the frontend chat page so the
+ * contract stays in sync.
+ *
+ * NOTE: This app uses the z-ai-web-dev-sdk (Gemini-powered) for ALL AI features.
+ * No OpenAI SDK, OPENAI_API_KEY, or OpenAI models are used anywhere.
  */
 
 /** The MediAssist AI system prompt — applied to every request. */
@@ -18,12 +21,6 @@ Provide educational information only.
 If users describe a possible emergency, advise them to seek immediate medical care.
 
 Always be polite, professional, concise, and helpful.`;
-
-/**
- * Default model. Gemini 2.0 Flash is used unless overridden by the GEMINI_MODEL env var.
- * Kept configurable so the same codebase works with any Gemini model.
- */
-export const DEFAULT_MODEL = "gemini-2.0-flash";
 
 /** Maximum number of prior messages sent to the API (keeps token usage bounded). */
 export const MAX_HISTORY_MESSAGES = 20;

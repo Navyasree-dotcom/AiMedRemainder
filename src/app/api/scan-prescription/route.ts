@@ -238,17 +238,42 @@ export async function POST(req: Request) {
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("[/api/scan-prescription] VLM error:", error);
-    const msg = error instanceof Error ? error.message : "Unknown error";
+    const err = error as { status?: number; message?: string; code?: string };
+    console.error("[/api/scan-prescription] VLM error:", {
+      status: err?.status,
+      message: err?.message,
+      code: err?.code,
+    });
+
+    // Categorize errors properly — don't show "clearer image" for API/auth errors.
+    let friendly: string;
+    const status = err?.status;
+
+    if (err?.code === "ETIMEDOUT" || err?.code === "UND_ERR_CONNECT_TIMEOUT") {
+      friendly = "The request timed out. Please try again.";
+    } else if (err?.code === "fetch" || (err?.message && err.message.includes("fetch"))) {
+      friendly = "Could not reach the AI vision service. Please check your connection and try again.";
+    } else if (status === 401 || status === 403) {
+      friendly = "AI service authentication failed. Please contact the administrator to configure the API key.";
+    } else if (status === 429) {
+      friendly = "The AI service is busy (rate limit). Please wait a moment and try again.";
+    } else if (status && status >= 500) {
+      friendly = "The AI vision service is temporarily unavailable. Please try again shortly.";
+    } else if (status === 400) {
+      friendly = "The image format is not supported by the AI service. Try a different image or PDF.";
+    } else {
+      // Only show "clearer image" for actual analysis failures where the API
+      // returned a response but couldn't read the prescription.
+      friendly = "Could not analyze the prescription. Please ensure the image is clear and well-lit, then try again.";
+    }
+
     return NextResponse.json(
       {
         ok: false,
-        error: msg.includes("fetch")
-          ? "Could not reach the AI vision service. Please try again."
-          : "Failed to analyze the prescription. Please try with a clearer image.",
+        error: friendly,
         medicines: [],
       },
-      { status: 502 },
+      { status: status || 502 },
     );
   }
 }
